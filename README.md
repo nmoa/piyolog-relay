@@ -28,13 +28,13 @@ Muse → Cloudflare Access → Worker → ぴよログのデータフィード
 | 500 | フィード URL が未設定 |
 | 502 | データフィードの取得に失敗（期限切れなど） |
 
-リクエスト例（認証情報は環境変数に設定し、URL はデプロイ先に合わせて変更してください）：
+リクエスト例（デプロイ先の URL と認証情報を環境変数 `WORKER_URL`、`CF_ACCESS_CLIENT_ID`、`CF_ACCESS_CLIENT_SECRET` に設定してください）：
 
 ```sh
 curl \
   -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}" \
   -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}" \
-  https://piyolog-relay.nmoa.workers.dev/records
+  "${WORKER_URL}/records"
 ```
 
 ## セットアップ・開発
@@ -61,15 +61,7 @@ npm run deploy   # デプロイ（cf deploy）
 
 フィード URL や Client Secret はソースコードに含めないでください。
 
-## 現在の運用構成
-
-- デプロイ先: `https://piyolog-relay.nmoa.workers.dev`（2026年12月23日デプロイ）
-- Cloudflare Access
-  - アプリケーション: `piyolog-relay`（プレビューも保護対象）
-  - ポリシー: `muse-service-token`
-  - Service Token: `piyolog-relay-muse`（有効期限: 2027年12月23日）
-- Muse: Client ID はヘルパーに記載し、Client Secret はカスタムコネクタ `custom.piyolog-relay`（`custom_header`）で管理します。
-- Cloudflare の Observability（ログ・トレースなど）は、不要なログ・トレースに対する課金を避けるため無効にしています。
+Cloudflare Workers の Observability は、不要なログ・トレースに対する課金を避けるため無効にしています。
 
 ## メンテナンス
 
